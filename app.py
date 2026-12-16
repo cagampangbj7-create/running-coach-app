@@ -3,7 +3,7 @@ import pandas as pd
 import random
 
 # Page setup
-st.set_page_config(page_title="Mingo's Running Coach", page_icon="🏃‍♂️", layout="centered")
+st.set_page_config(page_title="RunMigo", page_icon="🏃‍♂️", layout="centered")
 
 # Initialize saved data in session state
 if "runs" not in st.session_state:
@@ -25,7 +25,7 @@ quotes = [
     "Slow down your easy runs today so you can fly on race day.",
     "From Surigao roads to international tracks—one step at a time!"
 ]
-st.title("🏃‍♂️ Mingo's AI Running Coach")
+st.title("🏃‍♂️RunMigo(prototype)")
 st.info(f"💡 **Daily Motivation:** {random.choice(quotes)}")
 
 # --- NAVIGATION MENU ---
