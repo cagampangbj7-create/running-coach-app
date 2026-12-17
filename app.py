@@ -62,7 +62,7 @@ def ask_gemini(prompt_text):
     if not api_key:
         return "⚠️ Missing GEMINI_API_KEY in Streamlit Secrets."
     
-    base = "https://googleapis.com"
+    base = "https://generativelanguage.googleapis.com"
     endpoint = f"{base}/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
     payload = {
         "contents": [{"parts": [{"text": prompt_text}]}]
