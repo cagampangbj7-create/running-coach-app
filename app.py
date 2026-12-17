@@ -111,7 +111,7 @@ st.markdown(f"""
 
 # 6. Mobile-Friendly Navigation Tabs
 tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "🤖 AI Coach", 
+    "coach migo", 
     "⏱️ Log Run", 
     "📈 Progress", 
     "😴 Sleep", 
@@ -133,7 +133,7 @@ with tab1:
     col3.metric("Fastest Pace", f"{fastest_pace:.2f} /km")
 
     st.divider()
-    st.subheader("🧠 Ask Gemini Coach")
+    st.subheader("🧠 Ask Coach Migo")
 
     if "GEMINI_API_KEY" not in st.secrets:
         st.warning("⚠️ Add `GEMINI_API_KEY` in Streamlit App Settings → Secrets to turn on live AI coaching!")
