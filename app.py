@@ -244,3 +244,4 @@ with tab5:
         if meals >= 3:
             st.success("🍗 **Great Fueling!** Getting 3+ balanced meals helps your muscles repair faster.")
         else:
+            st.info("🥚 Aim for at least 3 balanced meals with carbs and protein to keep your energy up.")
