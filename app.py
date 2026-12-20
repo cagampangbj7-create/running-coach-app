@@ -228,7 +228,7 @@ elif page == "😴 Sleep":
             st.info("👍 **Good to Go:** Keep your effort controlled today.")
 
 # --- TAB 5: EAT & HYDRATION ---
-    elif page == "🍚 Fuel":
+elif page == "🍚 Fuel":
     st.subheader("🍚 Nutrition & Hydration")
     water = st.number_input("Glasses of water today:", min_value=0, max_value=20, value=st.session_state.hydration_glasses)
     meals = st.number_input("Balanced meals (carbs + protein like rice & eggs):", min_value=0, max_value=6, value=st.session_state.protein_meals)
