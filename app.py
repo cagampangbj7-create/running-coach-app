@@ -110,16 +110,14 @@ st.markdown(f"""
 """, unsafe_allow_html=True)
 
 # 6. Mobile-Friendly Navigation Tabs
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
-    "coach migo", 
-    "⏱️ Log Run", 
-    "📈 Progress", 
-    "😴 Sleep", 
-    "🍚 Fuel"
-])
+page = st.sidebar.radio(
+    "Menu", ["coach migo", "⏱️ Log Run", "📈 Progress", "😴 Sleep", "🍚 Fuel"]
+)
+
 
 # --- TAB 1: LIVE GEMINI AI COACH ---
-with tab1:
+if page == "coach migo":
+
     st.subheader("Current Stats & Gemini Coaching")
     
     df = pd.DataFrame(st.session_state.runs)
@@ -171,7 +169,7 @@ with tab1:
             """, unsafe_allow_html=True)
 
 # --- TAB 2: LOG RUN & TIME ---
-with tab2:
+elif page == "⏱️ Log Run":
     st.subheader("⏱️ Log a New Run")
     
     with st.form("run_form", clear_on_submit=False):
@@ -200,7 +198,7 @@ with tab2:
         st.success(f"✅ Saved {distance} km ({run_type}) at **{pace:.2f} min/km** in your {shoe}! Switch to the **🤖 AI Coach** tab for feedback.")
 
 # --- TAB 3: PROGRESS TRACKER ---
-with tab3:
+elif page == "📈 Progress":
     st.subheader("📈 Distance & Shoe Mileage")
     df = pd.DataFrame(st.session_state.runs)
     
@@ -215,7 +213,7 @@ with tab3:
     st.bar_chart(shoe_mileage, color="#15803D")
 
 # --- TAB 4: SLEEP & RECOVERY ---
-with tab4:
+elif page == "😴 Sleep":
     st.subheader("😴 Sleep & Recovery Log")
     sleep = st.slider("Hours of sleep last night:", min_value=3.0, max_value=12.0, value=st.session_state.sleep_hours, step=0.5)
     soreness = st.select_slider("Leg Soreness Level:", options=["Fresh", "Slightly Tight", "Heavy", "Sore"])
@@ -230,7 +228,7 @@ with tab4:
             st.info("👍 **Good to Go:** Keep your effort controlled today.")
 
 # --- TAB 5: EAT & HYDRATION ---
-with tab5:
+    elif page == "🍚 Fuel":
     st.subheader("🍚 Nutrition & Hydration")
     water = st.number_input("Glasses of water today:", min_value=0, max_value=20, value=st.session_state.hydration_glasses)
     meals = st.number_input("Balanced meals (carbs + protein like rice & eggs):", min_value=0, max_value=6, value=st.session_state.protein_meals)
