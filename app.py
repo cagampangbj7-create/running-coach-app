@@ -302,7 +302,7 @@ if page == "coach migo":
             """, unsafe_allow_html=True)
 
 # --- TAB 2: LOG RUN & TIME ---
-elif page == "⏱️ log run":
+elif page == "⏱️ Log Run":
     st.subheader("⏱️ log a new run")
     
     # Users can type to SEARCH existing shoes, or pick "➕ add new shoe..."
