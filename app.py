@@ -11,12 +11,20 @@ st.markdown("""
     <style>
     @import url('https://googleapis.com');
 
-    /* Global Bold Small-Caps Font */
-    html, body, [class*="css"] {
+    /* Global Bold Small-Caps Font (Excluding Streamlit Material Icons) */
+    html, body, p, h1, h2, h3, label, button, div[data-testid="stMarkdownContainer"] {
         font-family: 'Nunito', sans-serif !important;
         font-weight: 800 !important;
         font-variant: small-caps !important;
         letter-spacing: 0.4px;
+    }
+
+    /* Protect Streamlit built-in icons from font overrides */
+    span[data-testid="stIconMaterial"], .material-symbols-rounded, i {
+        font-family: 'Material Symbols Rounded' !important;
+        font-variant: normal !important;
+        font-weight: normal !important;
+        letter-spacing: normal !important;
     }
 
     /* Keep text inputs & AI coach paragraphs easy to read */
