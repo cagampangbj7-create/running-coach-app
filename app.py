@@ -255,7 +255,7 @@ with st.sidebar.expander("👟 Manage Shoe Rotation"):
 if page == "coach migo":
     st.subheader("Current Stats & Gemini Coaching")
     
-        if len(st.session_state.runs) == 0:
+    if len(st.session_state.runs) == 0:
         total_km, avg_pace, fastest_pace = 0.0, 0.0, 0.0
         df = pd.DataFrame(columns=["Day", "Type", "Distance (km)", "Time (min)", "Pace (min/km)", "Shoe"])
     else:
@@ -364,7 +364,7 @@ elif page == "⏱️ Log Run":
 elif page == "📈 Progress":
     st.subheader("📈 Distance & Shoe Mileage")
     
-        if len(st.session_state.runs) == 0:
+    if len(st.session_state.runs) == 0:
         st.info("🏃‍♂️ No runs logged yet! Go to **⏱️ Log Run** or upload a backup CSV below.")
         df = pd.DataFrame(columns=["Day", "Type", "Distance (km)", "Time (min)", "Pace (min/km)", "Shoe"])
     else:
