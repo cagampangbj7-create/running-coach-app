@@ -240,14 +240,19 @@ page = st.sidebar.radio(
 
 st.sidebar.divider()
 with st.sidebar.expander("👟 Manage Shoe Rotation"):
-    sidebar_new_shoe = st.text_input("Add a new shoe:", placeholder="e.g., Zentra Core Prototype")
+    sidebar_new_shoe = st.text_input("Add a new shoe:", placeholder="e.g., Anta C202 5 GT")
     if st.button("➕ Add to Rotation", use_container_width=True):
         clean_name = sidebar_new_shoe.strip()
-        if clean_name and clean_name not in st.session_state.shoe_list:
-            st.session_state.shoe_list.insert(0, clean_name)
-            st.success(f"Added {clean_name}!")
-        elif clean_name in st.session_state.shoe_list:
-            st.info("Already in your list!")
+        if clean_name:
+            with st.spinner("Checking shoe model..."):
+                is_real, result = verify_shoe(clean_name)
+            if not is_real:
+                st.error(f"❌ Invalid shoe: {result}")
+            elif result not in st.session_state.shoe_list:
+                st.session_state.shoe_list.insert(0, result)
+                st.success(f"✅ Verified & added **{result}**!")
+            else:
+                st.info("Already in your list!")
 
 # --- TAB 1: LIVE GEMINI AI COACH ---
 if page == "coach migo":
