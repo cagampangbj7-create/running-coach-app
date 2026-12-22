@@ -162,6 +162,26 @@ def ask_gemini(prompt_text):
         return f"⚠️ API Error ({response.status_code}): {response.text}"
 
 # 4. Initialize Saved Data in Session State
+def verify_shoe(shoe_name):
+    api_key = st.secrets.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return True, shoe_name  # Skip check if API key isn't set
+    
+    prompt = f"""
+    Is "{shoe_name}" a real running shoe brand/model (including global or Chinese running brands like Nike, Adidas, Asics, Hoka, Anta, 361, Qiaodan, Xtep, Li-Ning)?
+    Reply ONLY in this exact format:
+    YES | Official Clean Name
+    or
+    NO | Short friendly reason
+    """
+    reply = ask_gemini(prompt).strip()
+    if reply.upper().startswith("YES"):
+        clean_name = reply.split("|", 1)[1].strip() if "|" in reply else shoe_name
+        return True, clean_name
+    else:
+        reason = reply.split("|", 1)[1].strip() if "|" in reply else "That doesn't look like a real running shoe."
+        return False, reason
+
 if "runs" not in st.session_state:
     st.session_state.runs = [
         {"Day": "Tuesday", "Type": "Tempo", "Distance (km)": 5.0, "Time (min)": 26.5, "Pace (min/km)": 5.30, "Shoe": "Qiaodan Feiying PB 4.0"},
