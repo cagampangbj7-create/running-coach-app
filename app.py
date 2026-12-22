@@ -373,6 +373,26 @@ elif page == "📈 Progress":
     st.markdown("**Shoe Mileage Tracker (km)**")
     shoe_mileage = df.groupby("Shoe")["Distance (km)"].sum()
     st.bar_chart(shoe_mileage, color="#15803D")
+    st.divider()
+    st.subheader("💾 Backup & Restore Runs")
+    
+    # Download current runs as CSV
+    csv_data = df.to_csv(index=False).encode("utf-8")
+    st.download_button(
+        label="⬇️ Download Runs Backup (CSV)",
+        data=csv_data,
+        file_name="runmigo_logs.csv",
+        mime="text/csv",
+        use_container_width=True
+    )
+
+    # Upload saved CSV to restore runs
+    uploaded_file = st.file_uploader("⬆️ Restore Runs from CSV", type=["csv"])
+    if uploaded_file is not None:
+        restored_df = pd.read_csv(uploaded_file)
+        st.session_state.runs = restored_df.to_dict(orient="records")
+        st.success("✅ Runs restored! Refreshing stats...")
+        st.rerun()
 
 # --- TAB 4: SLEEP & RECOVERY ---
 elif page == "😴 Sleep":
