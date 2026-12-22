@@ -6,52 +6,105 @@ import requests
 # 1. Page Setup
 st.set_page_config(page_title="RunMigo", page_icon="🏃‍♂️", layout="centered")
 
-# 2. Custom White & Green Athletic UI Styling
+# 2. Duolingo-Inspired Green & Bold Small-Caps UI Styling
 st.markdown("""
     <style>
+    @import url('https://googleapis.com');
+
+    /* Global Bold Small-Caps Font */
+    html, body, [class*="css"] {
+        font-family: 'Nunito', sans-serif !important;
+        font-weight: 800 !important;
+        font-variant: small-caps !important;
+        letter-spacing: 0.4px;
+    }
+
+    /* Keep text inputs & AI coach paragraphs easy to read */
+    .stTextInput input, .stNumberInput input, .stAlert p, .stAlert li {
+        font-variant: normal !important;
+        font-weight: 700 !important;
+    }
+
+    /* Duolingo Feather Green Header Card */
     .brand-header {
-        background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
-        padding: 1.5rem;
-        border-radius: 16px;
-        color: white;
-        margin-bottom: 1rem;
-        box-shadow: 0 4px 12px rgba(22, 163, 74, 0.15);
+        background-color: #58CC02;
+        border: 2px solid #46A302;
+        border-bottom: 6px solid #46A302;
+        padding: 1.4rem 1.5rem;
+        border-radius: 20px;
+        color: #FFFFFF;
+        margin-bottom: 1.2rem;
     }
     .brand-header h1 {
         margin: 0;
-        font-size: 2rem;
-        font-weight: 800;
-        letter-spacing: -0.5px;
+        font-size: 2.2rem;
+        font-weight: 900 !important;
+        font-variant: small-caps !important;
+        letter-spacing: 0.8px;
     }
     .brand-header p {
-        margin: 0.25rem 0 0 0;
+        margin: 0.3rem 0 0 0;
+        font-size: 1rem;
         opacity: 0.95;
-        font-size: 0.95rem;
     }
-    div[data-testid="metric-container"] {
-        background-color: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-left: 5px solid #16A34A;
-        padding: 12px 16px;
-        border-radius: 12px;
-    }
+
+    /* Duolingo Quest / Motivation Card */
     .quote-box {
-        background-color: #F0FDF4;
-        border: 1px solid #BBF7D0;
-        border-radius: 12px;
-        padding: 0.9rem 1.1rem;
-        color: #14532D;
-        font-size: 0.95rem;
-        margin-bottom: 1.2rem;
+        background-color: #FFFFFF;
+        border: 2px solid #E5E5E5;
+        border-bottom: 5px solid #E5E5E5;
+        border-radius: 18px;
+        padding: 1rem 1.2rem;
+        color: #3C3C3C;
+        font-size: 1rem;
+        margin-bottom: 1.3rem;
     }
-    .ai-card {
-        background-color: #F0FDF4;
-        border: 1px solid #86EFAC;
-        border-left: 5px solid #16A34A;
-        border-radius: 12px;
-        padding: 1.2rem;
-        color: #0F172A;
-        margin-top: 0.8rem;
+
+    /* Chunky Metric Cards */
+    div[data-testid="metric-container"] {
+        background-color: #FFFFFF;
+        border: 2px solid #E5E5E5;
+        border-bottom: 5px solid #58CC02;
+        padding: 14px 16px;
+        border-radius: 18px;
+    }
+    div[data-testid="stMetricValue"] {
+        color: #58CC02 !important;
+        font-weight: 900 !important;
+    }
+
+    /* Duolingo 3D Tactile Primary Buttons */
+    div.stButton > button[kind="primary"],
+    div[data-testid="stFormSubmitButton"] > button {
+        background-color: #58CC02 !important;
+        color: #FFFFFF !important;
+        border: 2px solid #46A302 !important;
+        border-bottom: 5px solid #46A302 !important;
+        border-radius: 16px !important;
+        font-weight: 900 !important;
+        font-variant: small-caps !important;
+        font-size: 1.05rem !important;
+        padding: 0.6rem 1.2rem !important;
+    }
+
+    /* Duolingo 3D Secondary Buttons */
+    div.stButton > button[kind="secondary"] {
+        background-color: #FFFFFF !important;
+        color: #1CB0F6 !important;
+        border: 2px solid #E5E5E5 !important;
+        border-bottom: 5px solid #CECECE !important;
+        border-radius: 16px !important;
+        font-weight: 900 !important;
+        font-variant: small-caps !important;
+        font-size: 1.05rem !important;
+    }
+
+    /* Rounded Input Boxes & Selectors */
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] > div {
+        border-radius: 14px !important;
+        border: 2px solid #E5E5E5 !important;
+        background-color: #F7F7F7 !important;
     }
     </style>
 """, unsafe_allow_html=True)
