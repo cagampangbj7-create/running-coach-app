@@ -183,10 +183,7 @@ def verify_shoe(shoe_name):
         return False, reason
 
 if "runs" not in st.session_state:
-    st.session_state.runs = [
-        {"Day": "Tuesday", "Type": "Tempo", "Distance (km)": 5.0, "Time (min)": 26.5, "Pace (min/km)": 5.30, "Shoe": "Qiaodan Feiying PB 4.0"},
-        {"Day": "Wednesday", "Type": "Easy", "Distance (km)": 5.7, "Time (min)": 34.0, "Pace (min/km)": 5.96, "Shoe": "361° Flame 4.5"},
-    ]
+    st.session_state.runs = []
 
 if "shoe_list" not in st.session_state:
     st.session_state.shoe_list = [
@@ -205,11 +202,11 @@ if "shoe_list" not in st.session_state:
     ]
 
 if "sleep_hours" not in st.session_state:
-    st.session_state.sleep_hours = 7.5
+    st.session_state.sleep_hours = 0.0
 if "hydration_glasses" not in st.session_state:
-    st.session_state.hydration_glasses = 6
+    st.session_state.hydration_glasses = 0
 if "protein_meals" not in st.session_state:
-    st.session_state.protein_meals = 2
+    st.session_state.protein_meals = 0
 if "ai_advice" not in st.session_state:
     st.session_state.ai_advice = ""
 
@@ -258,10 +255,14 @@ with st.sidebar.expander("👟 Manage Shoe Rotation"):
 if page == "coach migo":
     st.subheader("Current Stats & Gemini Coaching")
     
-    df = pd.DataFrame(st.session_state.runs)
-    total_km = df["Distance (km)"].sum()
-    avg_pace = df["Pace (min/km)"].mean()
-    fastest_pace = df["Pace (min/km)"].min()
+        if len(st.session_state.runs) == 0:
+        total_km, avg_pace, fastest_pace = 0.0, 0.0, 0.0
+        df = pd.DataFrame(columns=["Day", "Type", "Distance (km)", "Time (min)", "Pace (min/km)", "Shoe"])
+    else:
+        df = pd.DataFrame(st.session_state.runs)
+        total_km = df["Distance (km)"].sum()
+        avg_pace = df["Pace (min/km)"].mean()
+        fastest_pace = df["Pace (min/km)"].min()
 
     col1, col2, col3 = st.columns(3)
     col1.metric("Total Distance", f"{total_km:.1f} km")
@@ -362,18 +363,22 @@ elif page == "⏱️ Log Run":
 # --- TAB 3: PROGRESS TRACKER ---
 elif page == "📈 Progress":
     st.subheader("📈 Distance & Shoe Mileage")
-    df = pd.DataFrame(st.session_state.runs)
     
-    st.markdown("**Run History**")
-    st.dataframe(df, use_container_width=True)
-    
-    st.markdown("**Distance per Session (km)**")
-    st.bar_chart(df.set_index("Day")["Distance (km)"], color="#16A34A")
-    
-    st.markdown("**Shoe Mileage Tracker (km)**")
-    shoe_mileage = df.groupby("Shoe")["Distance (km)"].sum()
-    st.bar_chart(shoe_mileage, color="#15803D")
-    st.divider()
+        if len(st.session_state.runs) == 0:
+        st.info("🏃‍♂️ No runs logged yet! Go to **⏱️ Log Run** or upload a backup CSV below.")
+        df = pd.DataFrame(columns=["Day", "Type", "Distance (km)", "Time (min)", "Pace (min/km)", "Shoe"])
+    else:
+        df = pd.DataFrame(st.session_state.runs)
+        st.markdown("**Run History**")
+        st.dataframe(df, use_container_width=True)
+        
+        st.markdown("**Distance per Session (km)**")
+        st.bar_chart(df.set_index("Day")["Distance (km)"], color="#58CC02")
+        
+        st.markdown("**Shoe Mileage Tracker (km)**")
+        shoe_mileage = df.groupby("Shoe")["Distance (km)"].sum()
+        st.bar_chart(shoe_mileage, color="#46A302")
+
     st.subheader("💾 Backup & Restore Runs")
     
     # Download current runs as CSV
