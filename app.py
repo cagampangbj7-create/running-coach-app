@@ -113,7 +113,33 @@ st.markdown("""
         border-radius: 14px !important;
         border: 2px solid #E5E5E5 !important;
         background-color: #F7F7F7 !important;
+    }    /* Duolingo-Style Sidebar Rectangular Menu Pills */
+    section[data-testid="stSidebar"] div[role="radiogroup"] {
+        gap: 8px !important;
     }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {
+        background-color: #FFFFFF !important;
+        border: 2px solid #E5E5E5 !important;
+        border-bottom: 4px solid #E5E5E5 !important;
+        border-radius: 14px !important;
+        padding: 10px 14px !important;
+        width: 100% !important;
+        cursor: pointer !important;
+        transition: all 0.1s ease !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child {
+        display: none !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+        background-color: #E6F9D8 !important;
+        border: 2px solid #58CC02 !important;
+        border-bottom: 4px solid #46A302 !important;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) p {
+        color: #46A302 !important;
+        font-weight: 900 !important;
+    }
+
     </style>
 """, unsafe_allow_html=True)
 
