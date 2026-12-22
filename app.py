@@ -302,37 +302,46 @@ if page == "coach migo":
             """, unsafe_allow_html=True)
 
 # --- TAB 2: LOG RUN & TIME ---
-elif page == "⏱️ Log Run":
-    st.subheader("⏱️ Log a New Run")
+elif page == "⏱️ log run":
+    st.subheader("⏱️ log a new run")
     
-    shoe_options = st.session_state.shoe_list + ["➕ Add new shoe..."]
-    selected_shoe = st.selectbox("Running Shoe (type to search or add your own)", shoe_options)
+    # Users can type to SEARCH existing shoes, or pick "➕ add new shoe..."
+    shoe_options = st.session_state.shoe_list + ["➕ add new shoe..."]
+    selected_shoe = st.selectbox("running shoe (search list or pick 'add new shoe')", shoe_options)
     
     custom_shoe_name = ""
-    if selected_shoe == "➕ Add new shoe...":
-        custom_shoe_name = st.text_input("Enter your shoe brand & model:", placeholder="e.g., Anta C202 5 GT")
+    if selected_shoe == "➕ add new shoe...":
+        custom_shoe_name = st.text_input("enter your shoe brand & model:", placeholder="e.g., Anta C202 5 GT")
 
     with st.form("run_form", clear_on_submit=False):
         c1, c2 = st.columns(2)
-        day = c1.selectbox("Day of Week", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
-        run_type = c2.selectbox("Workout Type", ["Easy", "Tempo", "Intervals", "Long Run", "Race"])
+        day = c1.selectbox("day of week", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
+        run_type = c2.selectbox("workout type", ["Easy", "Tempo", "Intervals", "Long Run", "Race"])
         
         c3, c4 = st.columns(2)
-        distance = c3.number_input("Distance (km)", min_value=0.5, max_value=42.2, value=5.0, step=0.1)
-        time_min = c4.number_input("Total Time (minutes)", min_value=1.0, max_value=300.0, value=30.0, step=0.5)
+        distance = c3.number_input("distance (km)", min_value=0.5, max_value=42.2, value=5.0, step=0.1)
+        time_min = c4.number_input("total time (minutes)", min_value=1.0, max_value=300.0, value=30.0, step=0.5)
 
-        submitted = st.form_submit_button("Save Run & Analyze", use_container_width=True, type="primary")
+        submitted = st.form_submit_button("save run & analyze", use_container_width=True, type="primary")
 
     if submitted:
-        if selected_shoe == "➕ Add new shoe...":
-            final_shoe = custom_shoe_name.strip()
-            if not final_shoe:
-                st.error("⚠️ Please enter a name for your custom shoe before saving!")
+        raw_shoe = custom_shoe_name.strip() if selected_shoe == "➕ add new shoe..." else selected_shoe.strip()
+        
+        if not raw_shoe:
+            st.error("⚠️ Please enter a running shoe name first!")
+            st.stop()
+
+        # Verify with Gemini if the shoe is not already in our verified list
+        if raw_shoe not in st.session_state.shoe_list:
+            with st.spinner("Checking if that running shoe exists..."):
+                is_real, result = verify_shoe(raw_shoe)
+            if not is_real:
+                st.error(f"❌ Couldn't save run: {result}")
                 st.stop()
-            if final_shoe not in st.session_state.shoe_list:
-                st.session_state.shoe_list.insert(0, final_shoe)
+            final_shoe = result
+            st.session_state.shoe_list.insert(0, final_shoe)
         else:
-            final_shoe = selected_shoe
+            final_shoe = raw_shoe
 
         pace = time_min / distance
         st.session_state.runs.append({
@@ -343,7 +352,7 @@ elif page == "⏱️ Log Run":
             "Pace (min/km)": round(pace, 2),
             "Shoe": final_shoe
         })
-        st.success(f"✅ Saved {distance} km ({run_type}) at **{pace:.2f} min/km** in your **{final_shoe}**! Switch to **coach migo** for feedback.")
+        st.success(f"✅ Saved {distance} km ({run_type}) at **{pace:.2f} min/km** in your **{final_shoe}**!")
 
 # --- TAB 3: PROGRESS TRACKER ---
 elif page == "📈 Progress":
