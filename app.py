@@ -62,7 +62,7 @@ def ask_gemini(prompt_text):
     if not api_key:
         return "⚠️ Missing GEMINI_API_KEY in Streamlit Secrets."
     
-    base = "https://generativelanguage.googleapis.com"
+    base = "https://googleapis.com"
     endpoint = f"{base}/v1beta/models/gemini-3.5-flash-lite:generateContent?key={api_key}"
     payload = {
         "contents": [{"parts": [{"text": prompt_text}]}]
@@ -80,6 +80,23 @@ if "runs" not in st.session_state:
         {"Day": "Tuesday", "Type": "Tempo", "Distance (km)": 5.0, "Time (min)": 26.5, "Pace (min/km)": 5.30, "Shoe": "Qiaodan Feiying PB 4.0"},
         {"Day": "Wednesday", "Type": "Easy", "Distance (km)": 5.7, "Time (min)": 34.0, "Pace (min/km)": 5.96, "Shoe": "361° Flame 4.5"},
     ]
+
+if "shoe_list" not in st.session_state:
+    st.session_state.shoe_list = [
+        "361° Flame 4.5",
+        "Qiaodan Feiying PB 4.0",
+        "Anta G9 2",
+        "Adizero 4 UA",
+        "Asics Novablast / Gel",
+        "Nike Pegasus 41",
+        "Nike Vaporfly / Alphafly",
+        "Adidas Adios Pro 3 / Boston 12",
+        "Hoka Clifton / Mach 6",
+        "New Balance Rebel v4",
+        "Xtep 160X Series",
+        "Li-Ning Feidian / Red Hare"
+    ]
+
 if "sleep_hours" not in st.session_state:
     st.session_state.sleep_hours = 7.5
 if "hydration_glasses" not in st.session_state:
@@ -109,15 +126,24 @@ st.markdown(f"""
     </div>
 """, unsafe_allow_html=True)
 
-# 6. Mobile-Friendly Navigation Tabs
+# 6. Mobile-Friendly Navigation & Quick Shoe Adder in Sidebar
 page = st.sidebar.radio(
     "Menu", ["coach migo", "⏱️ Log Run", "📈 Progress", "😴 Sleep", "🍚 Fuel"]
 )
 
+st.sidebar.divider()
+with st.sidebar.expander("👟 Manage Shoe Rotation"):
+    sidebar_new_shoe = st.text_input("Add a new shoe:", placeholder="e.g., Zentra Core Prototype")
+    if st.button("➕ Add to Rotation", use_container_width=True):
+        clean_name = sidebar_new_shoe.strip()
+        if clean_name and clean_name not in st.session_state.shoe_list:
+            st.session_state.shoe_list.insert(0, clean_name)
+            st.success(f"Added {clean_name}!")
+        elif clean_name in st.session_state.shoe_list:
+            st.info("Already in your list!")
 
 # --- TAB 1: LIVE GEMINI AI COACH ---
 if page == "coach migo":
-
     st.subheader("Current Stats & Gemini Coaching")
     
     df = pd.DataFrame(st.session_state.runs)
@@ -172,12 +198,17 @@ if page == "coach migo":
 elif page == "⏱️ Log Run":
     st.subheader("⏱️ Log a New Run")
     
+    shoe_options = st.session_state.shoe_list + ["➕ Add new shoe..."]
+    selected_shoe = st.selectbox("Running Shoe (type to search or add your own)", shoe_options)
+    
+    custom_shoe_name = ""
+    if selected_shoe == "➕ Add new shoe...":
+        custom_shoe_name = st.text_input("Enter your shoe brand & model:", placeholder="e.g., Anta C202 5 GT")
+
     with st.form("run_form", clear_on_submit=False):
         c1, c2 = st.columns(2)
         day = c1.selectbox("Day of Week", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"])
         run_type = c2.selectbox("Workout Type", ["Easy", "Tempo", "Intervals", "Long Run", "Race"])
-        
-        shoe = st.selectbox("Running Shoe", ["361° Flame 4.5", "Qiaodan Feiying PB 4.0", "Anta G9 2", "Adizero 4 UA", "Asics"])
         
         c3, c4 = st.columns(2)
         distance = c3.number_input("Distance (km)", min_value=0.5, max_value=42.2, value=5.0, step=0.1)
@@ -186,6 +217,16 @@ elif page == "⏱️ Log Run":
         submitted = st.form_submit_button("Save Run & Analyze", use_container_width=True, type="primary")
 
     if submitted:
+        if selected_shoe == "➕ Add new shoe...":
+            final_shoe = custom_shoe_name.strip()
+            if not final_shoe:
+                st.error("⚠️ Please enter a name for your custom shoe before saving!")
+                st.stop()
+            if final_shoe not in st.session_state.shoe_list:
+                st.session_state.shoe_list.insert(0, final_shoe)
+        else:
+            final_shoe = selected_shoe
+
         pace = time_min / distance
         st.session_state.runs.append({
             "Day": day,
@@ -193,9 +234,9 @@ elif page == "⏱️ Log Run":
             "Distance (km)": distance,
             "Time (min)": time_min,
             "Pace (min/km)": round(pace, 2),
-            "Shoe": shoe
+            "Shoe": final_shoe
         })
-        st.success(f"✅ Saved {distance} km ({run_type}) at **{pace:.2f} min/km** in your {shoe}! Switch to the **🤖 AI Coach** tab for feedback.")
+        st.success(f"✅ Saved {distance} km ({run_type}) at **{pace:.2f} min/km** in your **{final_shoe}**! Switch to **coach migo** for feedback.")
 
 # --- TAB 3: PROGRESS TRACKER ---
 elif page == "📈 Progress":
