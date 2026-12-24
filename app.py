@@ -181,12 +181,52 @@ def verify_shoe(shoe_name):
     else:
         reason = reply.split("|", 1)[1].strip() if "|" in reply else "That doesn't look like a real running shoe."
         return False, reason
+# --- AUTO CLOUD STORAGE (SUPABASE) ---
+def get_sb_headers():
+    key = st.secrets.get("SUPABASE_KEY", "").strip()
+    return {
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
+        "Content-Type": "application/json"
+    }
+
+def load_cloud_runs():
+    url = st.secrets.get("SUPABASE_URL", "").strip()
+    if not url:
+        return []
+    res = requests.get(f"{url}/rest/v1/runs?select=*&order=id.asc", headers=get_sb_headers(), timeout=10)
+    if res.status_code == 200:
+        return [{
+            "Day": r["day"], "Type": r["run_type"], "Distance (km)": r["distance"],
+            "Time (min)": r["time_min"], "Pace (min/km)": r["pace"], "Shoe": r["shoe"]
+        } for r in res.json()]
+    return []
+
+def save_cloud_run(day, run_type, distance, time_min, pace, shoe):
+    url = st.secrets.get("SUPABASE_URL", "").strip()
+    if url:
+        requests.post(f"{url}/rest/v1/runs", headers=get_sb_headers(), timeout=10, json={
+            "day": day, "run_type": run_type, "distance": distance,
+            "time_min": time_min, "pace": round(pace, 2), "shoe": shoe
+        })
+
+def load_cloud_shoes():
+    url = st.secrets.get("SUPABASE_URL", "").strip()
+    if not url:
+        return []
+    res = requests.get(f"{url}/rest/v1/shoes?select=name&order=id.desc", headers=get_sb_headers(), timeout=10)
+    return [r["name"] for r in res.json()] if res.status_code == 200 else []
+
+def save_cloud_shoe(shoe_name):
+    url = st.secrets.get("SUPABASE_URL", "").strip()
+    if url:
+        requests.post(f"{url}/rest/v1/shoes", headers=get_sb_headers(), timeout=10, json={"name": shoe_name})
 
 if "runs" not in st.session_state:
-    st.session_state.runs = []
+    st.session_state.runs = load_cloud_runs()
 
 if "shoe_list" not in st.session_state:
-    st.session_state.shoe_list = [
+    default_shoes = [
         "361° Flame 4.5",
         "Qiaodan Feiying PB 4.0",
         "Anta G9 2",
@@ -200,6 +240,8 @@ if "shoe_list" not in st.session_state:
         "Xtep 160X Series",
         "Li-Ning Feidian / Red Hare"
     ]
+    st.session_state.shoe_list = list(dict.fromkeys(load_cloud_shoes() + default_shoes))
+
 
 if "sleep_hours" not in st.session_state:
     st.session_state.sleep_hours = 0.0
@@ -247,6 +289,7 @@ with st.sidebar.expander("👟 Manage Shoe Rotation"):
                 st.error(f"❌ Invalid shoe: {result}")
             elif result not in st.session_state.shoe_list:
                 st.session_state.shoe_list.insert(0, result)
+                save_cloud_shoe(result)
                 st.success(f"✅ Verified & added **{result}**!")
             else:
                 st.info("Already in your list!")
@@ -346,6 +389,7 @@ elif page == "⏱️ Log Run":
                 st.stop()
             final_shoe = result
             st.session_state.shoe_list.insert(0, final_shoe)
+            save_cloud_shoe(final_shoe)
         else:
             final_shoe = raw_shoe
 
@@ -358,6 +402,7 @@ elif page == "⏱️ Log Run":
             "Pace (min/km)": round(pace, 2),
             "Shoe": final_shoe
         })
+        save_cloud_run(day, run_type, distance, time_min, pace, final_shoe)
         st.success(f"✅ Saved {distance} km ({run_type}) at **{pace:.2f} min/km** in your **{final_shoe}**!")
 
 # --- TAB 3: PROGRESS TRACKER ---
